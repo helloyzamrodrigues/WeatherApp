@@ -29,6 +29,7 @@ import com.google.maps.android.compose.MapUiSettings
 import com.google.maps.android.compose.Marker
 import com.google.maps.android.compose.MarkerState
 import com.google.maps.android.compose.rememberCameraPositionState
+import com.weatherapp.api.WeatherService
 import com.weatherapp.db.fb.FBDatabase
 import com.weatherapp.model.MainViewModel
 import com.weatherapp.ui.theme.WeatherAppTheme
@@ -58,9 +59,7 @@ fun MapPage(
         }
         GoogleMap (modifier = modifier.fillMaxSize(),
             onMapClick = {
-                val lat = "%.2f".format(it.latitude)
-                val lng = "%.2f".format(it.longitude)
-                viewModel.add("Cidade@$lat:$lng", location = it)
+                viewModel.addCity(it)
             },
             cameraPositionState = camPosState,
             properties = MapProperties(isMyLocationEnabled = hasLocationPermission),
@@ -95,6 +94,6 @@ fun MapPage(
 @Composable
 fun MapPagePreview() {
     WeatherAppTheme {
-        MapPage(viewModel = MainViewModel(FBDatabase()))
+        MapPage(viewModel = MainViewModel(FBDatabase(), WeatherService()))
     }
 }

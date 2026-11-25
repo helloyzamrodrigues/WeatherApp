@@ -5,12 +5,13 @@ import androidx.compose.runtime.toMutableStateList
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.google.android.gms.maps.model.LatLng
+import com.weatherapp.api.WeatherService
 import com.weatherapp.db.fb.FBCity
 import com.weatherapp.db.fb.FBDatabase
 import com.weatherapp.db.fb.FBUser
 import com.weatherapp.db.fb.toFBCity
 
-class MainViewModel (private val db: FBDatabase): ViewModel(), FBDatabase.Listener {
+class MainViewModel (private val db: FBDatabase, private val service: WeatherService): ViewModel(), FBDatabase.Listener {
     private val _user = mutableStateOf<User?>(null)
     val user : User?
         get() = _user.value
@@ -63,14 +64,28 @@ class MainViewModel (private val db: FBDatabase): ViewModel(), FBDatabase.Listen
 
     override fun onCityRemoved(city: FBCity) {
         _cities.removeIf { it.name == city.name }
+
+    }
+
+    fun addCity(name: String) {
+        service.getLocation(name) { lat, lng ->
+            val location = if (lat != null && lng != null) LatLng(lat, lng) else null
+            db.add(City(name = name, location = location).toFBCity())
+        }
+    }
+    fun addCity(location: LatLng) {
+        service.getName(location.latitude, location.longitude) { name ->
+            val cityName = name ?: "Cidade@%.2f:%.2f".format(location.latitude, location.longitude)
+            db.add(City(name = cityName, location = location).toFBCity())
+        }
     }
 }
 
-class MainViewModelFactory(private val db : FBDatabase) :
+class MainViewModelFactory(private val db : FBDatabase, private val service: WeatherService) :
     ViewModelProvider.Factory {
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         if (modelClass.isAssignableFrom(MainViewModel::class.java)) {
-            return MainViewModel(db) as T
+            return MainViewModel(db, service) as T
         }
         throw IllegalArgumentException("Unknown ViewModel class")
     }

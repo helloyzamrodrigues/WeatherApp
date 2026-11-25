@@ -15,6 +15,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.sp
+import com.weatherapp.api.WeatherService
 import com.weatherapp.db.fb.FBDatabase
 import com.weatherapp.model.MainViewModel
 import com.weatherapp.ui.theme.WeatherAppTheme
@@ -46,6 +47,6 @@ fun HomePage(
 @Composable
 fun HomePagePreview() {
     WeatherAppTheme {
-        HomePage(viewModel = MainViewModel(FBDatabase()))
+        HomePage(viewModel = MainViewModel(FBDatabase(), WeatherService()))
     }
 }
