@@ -40,6 +40,8 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import com.weatherapp.api.WeatherService
 import com.weatherapp.db.fb.FBDatabase
 import com.weatherapp.model.MainViewModelFactory
+import com.weatherapp.ui.CityDialogVMFactory
+import com.weatherapp.ui.CityDialogViewModel
 import com.weatherapp.ui.nav.Route
 
 
@@ -54,6 +56,9 @@ class MainActivity : ComponentActivity() {
             val viewModel : MainViewModel = viewModel(
                 factory = MainViewModelFactory(fbDB, weatherService)
             )
+            val cityDialogViewModel : CityDialogViewModel = viewModel(
+                factory = CityDialogVMFactory(weatherService)
+            )
             val navController = rememberNavController()
             val currentRoute = navController.currentBackStackEntryAsState()
             val showButton = currentRoute.value?.destination?.hasRoute(Route.List::class) == true
@@ -67,7 +72,9 @@ class MainActivity : ComponentActivity() {
                     onConfirm = { city ->
                         if (city.isNotBlank()) viewModel.addCity(city)
                         showDialog = false
-                    })
+                    },
+                    viewModel = cityDialogViewModel
+                )
                 Scaffold(
                     topBar = {
                         TopAppBar(
@@ -98,7 +105,10 @@ class MainActivity : ComponentActivity() {
                     },
                     floatingActionButton = {
                         if (showButton) {
-                            FloatingActionButton(onClick = { showDialog = true }) {
+                            FloatingActionButton(onClick = {
+                                cityDialogViewModel.onQueryChanged("")
+                                showDialog = true
+                            }) {
                                 Icon(Icons.Default.Add, contentDescription = "Adicionar")
                             }
                         }

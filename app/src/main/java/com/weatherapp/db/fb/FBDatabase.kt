@@ -57,20 +57,20 @@ class FBDatabase {
                 refCurrUser.set(newUser)
                 currentListener.onUserLoaded(newUser)
             }
-        }
 
-        citiesListReg = refCurrUser.collection("cities")
-            .addSnapshotListener { snapshots, ex ->
-                if (ex != null) return@addSnapshotListener
-                snapshots?.documentChanges?.forEach { change ->
-                    val fbCity = change.document.toObject(FBCity::class.java)
-                    when (change.type) {
-                        DocumentChange.Type.ADDED -> listener?.onCityAdded(fbCity)
-                        DocumentChange.Type.MODIFIED -> listener?.onCityUpdated(fbCity)
-                        DocumentChange.Type.REMOVED -> listener?.onCityRemoved(fbCity)
+            citiesListReg = refCurrUser.collection("cities")
+                .addSnapshotListener { snapshots, ex ->
+                    if (ex != null) return@addSnapshotListener
+                    snapshots?.documentChanges?.forEach { change ->
+                        val fbCity = change.document.toObject(FBCity::class.java)
+                        when (change.type) {
+                            DocumentChange.Type.ADDED -> listener?.onCityAdded(fbCity)
+                            DocumentChange.Type.MODIFIED -> listener?.onCityUpdated(fbCity)
+                            DocumentChange.Type.REMOVED -> listener?.onCityRemoved(fbCity)
+                        }
                     }
                 }
-            }
+        }
     }
 
     fun register(user: FBUser) {
