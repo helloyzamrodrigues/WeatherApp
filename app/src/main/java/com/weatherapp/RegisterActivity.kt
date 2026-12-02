@@ -123,10 +123,19 @@ fun RegisterPage(modifier: Modifier = Modifier) {
                                     this.name = name
                                     this.email = email.trim()
                                 }
-                                FBDatabase().register(fbUser)
-                                Toast.makeText(activity, "Registro OK!", Toast.LENGTH_LONG).show()
+                                FBDatabase().register(fbUser) { success, errorMsg ->
+                                    if (success) {
+                                        Toast.makeText(activity, "Registro OK!", Toast.LENGTH_LONG).show()
+                                    } else {
+                                        Toast.makeText(
+                                            activity,
+                                            "Usuário criado no Auth, mas erro no Firestore: ${errorMsg ?: "Verifique as regras do Firebase"}",
+                                            Toast.LENGTH_LONG
+                                        ).show()
+                                    }
+                                }
                             } else {
-                                Toast.makeText(activity, "Registro FALHOU!", Toast.LENGTH_LONG).show()
+                                Toast.makeText(activity, "Registro FALHOU: ${task.exception?.localizedMessage}", Toast.LENGTH_LONG).show()
                             }
                         }
                 }
