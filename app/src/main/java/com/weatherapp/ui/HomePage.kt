@@ -48,13 +48,13 @@ fun HomePage(
             Column(
                 modifier = modifier
                     .fillMaxSize()
-                    .background(Color.Blue)
+                    .background(Color.White)
                     .wrapContentSize(Alignment.Center)
             ) {
                 Text(
                     text = "Selecione uma cidade!",
                     fontWeight = FontWeight.Bold,
-                    color = Color.White,
+                    color = Color.Black,
                     modifier = Modifier.align(Alignment.CenterHorizontally),
                     textAlign = TextAlign.Center,
                     fontSize = 28.sp
