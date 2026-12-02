@@ -1,7 +1,5 @@
 package com.weatherapp.ui
 
-import android.widget.Toast
-import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -33,10 +31,10 @@ import com.weatherapp.ui.theme.WeatherAppTheme
 
 
 @Composable
-fun ListPage(modifier: Modifier = Modifier,
-             viewModel: MainViewModel
+fun ListPage(
+    modifier: Modifier = Modifier,
+    viewModel: MainViewModel
 ) {
-    val activity = LocalActivity.current
     val cityList = viewModel.cities
 
     LazyColumn(
@@ -45,11 +43,13 @@ fun ListPage(modifier: Modifier = Modifier,
             .padding(8.dp)
     ) {
         items(cityList, key = { it.name }) { city ->
-            CityItem(city = city, weather = viewModel.weather(city.name),
+            CityItem(
+                city = city,
+                weather = viewModel.weather(city.name),
                 onClick = {
-                    Toast.makeText(activity, "Item selecionado: ${city.name}", Toast.LENGTH_SHORT).show()
+                    viewModel.city = city.name
                 },
-                onClose = {viewModel.remove(city)}
+                onClose = { viewModel.remove(city) }
             )
         }
     }
