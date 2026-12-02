@@ -111,14 +111,24 @@ class MainViewModel (private val db: FBDatabase, private val service: WeatherSer
         Weather.LOADING // retorno
     }
 
+    private fun loadBitmap(name: String) {
+        _weather[name]?.let { weather ->
+            service.getBitmap(weather.imgUrl) { bitmap ->
+                _weather[name] = weather.copy(bitmap = bitmap)
+            }
+        }
+    }
+
     private fun loadWeather(name: String) {
         service.getWeather(name) { apiWeather ->
             apiWeather?.let {
                 _weather[name] = apiWeather.toWeather()
+                loadBitmap(name)
             }
         }
     }
 }
+
 
 class MainViewModelFactory(private val db : FBDatabase, private val service: WeatherService) :
     ViewModelProvider.Factory {

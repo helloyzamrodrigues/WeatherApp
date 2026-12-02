@@ -22,6 +22,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
+import androidx.core.content.ContextCompat.getDrawable
+import androidx.core.graphics.drawable.toBitmap
+import androidx.core.graphics.scale
 import com.google.android.gms.maps.model.BitmapDescriptorFactory
 import com.google.android.gms.maps.model.LatLng
 import com.google.maps.android.compose.GoogleMap
@@ -30,12 +33,14 @@ import com.google.maps.android.compose.MapUiSettings
 import com.google.maps.android.compose.Marker
 import com.google.maps.android.compose.MarkerState
 import com.google.maps.android.compose.rememberCameraPositionState
+import com.weatherapp.R
 import com.weatherapp.api.WeatherService
 import com.weatherapp.db.fb.FBDatabase
 import com.weatherapp.model.MainViewModel
 import com.weatherapp.model.Weather
 import com.weatherapp.ui.theme.WeatherAppTheme
 
+@SuppressLint("UnrememberedMutableState")
 @Composable
 fun MapPage(
     modifier: Modifier = Modifier,
@@ -71,10 +76,16 @@ fun MapPage(
                 key(it.name){
                     if (it.location != null){
                         val weather = viewModel.weather(it.name)
+                        val image = weather.bitmap ?:
+                        getDrawable(context, R.drawable.loading)!!.toBitmap()
+                        val icon = BitmapDescriptorFactory
+                            .fromBitmap(image.scale(120,120))
                         val desc = if (weather == Weather.LOADING) "Carregando clima..."
                         else weather.desc
-                        val marker = remember { MarkerState(it.location) }
-                        Marker(state = marker, title = it.name, snippet = desc)
+                        Marker(state = MarkerState(position = it.location),
+                            icon = icon, title = it.name, snippet = desc)
+
+
                     }
                 }
             }
@@ -102,6 +113,6 @@ fun MapPage(
 @Composable
 fun MapPagePreview() {
     WeatherAppTheme {
-        MapPage(viewModel = MainViewModel(FBDatabase(), WeatherService()))
+        MapPage(viewModel = MainViewModel(FBDatabase(), WeatherService(LocalContext.current)))
     }
 }

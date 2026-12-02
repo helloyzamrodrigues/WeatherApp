@@ -1,15 +1,23 @@
 package com.weatherapp.api
 
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.drawable.BitmapDrawable
 import android.util.Log
+import coil.ImageLoader
+import coil.request.ImageRequest
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 
-class WeatherService {
+class WeatherService(private val context : Context){
     private var weatherAPI: WeatherServiceAPI
     private val searches = mutableListOf<Call<List<APILocation>?>>()
+
+    private val imageLoader = ImageLoader.Builder(context)
+        .allowHardware(false).build()
 
     init {
         val retrofitAPI = Retrofit.Builder()
@@ -18,6 +26,20 @@ class WeatherService {
             .build()
         weatherAPI = retrofitAPI.create(WeatherServiceAPI::class.java)
     }
+
+    fun getBitmap(imgUrl: String, onResponse: (Bitmap?) -> Unit) {
+        val request = ImageRequest.Builder(context)
+            .data(imgUrl).allowHardware(false).target(
+                onSuccess = { drawable ->
+                    val bitmap = (drawable as BitmapDrawable).bitmap
+                    onResponse(bitmap)
+                },
+                onError = { /* handle failure */ }
+            )
+            .build()
+        imageLoader.enqueue(request)
+    }
+
 
     fun getName(lat: Double, lng: Double, onResponse: (String?) -> Unit) {
         search("$lat,$lng") { list ->
