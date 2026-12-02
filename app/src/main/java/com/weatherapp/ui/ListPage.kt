@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.weatherapp.model.City
 import com.weatherapp.model.MainViewModel
+import com.weatherapp.model.Weather
 import com.weatherapp.ui.theme.WeatherAppTheme
 
 
@@ -44,8 +45,7 @@ fun ListPage(modifier: Modifier = Modifier,
             .padding(8.dp)
     ) {
         items(cityList, key = { it.name }) { city ->
-            CityItem(
-                city = city,
+            CityItem(city = city, weather = viewModel.weather(city.name),
                 onClick = {
                     Toast.makeText(activity, "Item selecionado: ${city.name}", Toast.LENGTH_SHORT).show()
                 },
@@ -58,10 +58,12 @@ fun ListPage(modifier: Modifier = Modifier,
 @Composable
 fun CityItem(
     city: City,
+    weather: Weather,
     onClick: () -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val desc = if (weather == Weather.LOADING) "Carregando clima..." else weather.desc
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -80,7 +82,7 @@ fun CityItem(
                 fontSize = 24.sp
             )
             Text(
-                text = city.weather ?: "Carregando clima...",
+                text = desc,
                 fontSize = 16.sp
             )
         }

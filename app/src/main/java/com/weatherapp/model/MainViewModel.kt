@@ -1,11 +1,15 @@
 package com.weatherapp.model
 
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.toMutableStateList
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.google.android.gms.maps.model.LatLng
 import com.weatherapp.api.WeatherService
+import com.weatherapp.api.toWeather
 import com.weatherapp.db.fb.FBCity
 import com.weatherapp.db.fb.FBDatabase
 import com.weatherapp.db.fb.FBUser
@@ -16,13 +20,11 @@ class MainViewModel (private val db: FBDatabase, private val service: WeatherSer
     val user : User?
         get() = _user.value
 
-    private fun getInitialCities() = List(20) { i ->
-        City(name = "Cidade $i", weather = "Carregando clima...")
+    private val _cities = mutableStateMapOf<String, City>()
+    val cities : List<City> by derivedStateOf {
+        _cities.values.toList().sortedBy { it.name }
     }
-
-    private val _cities = getInitialCities().toMutableStateList()
-    val cities
-        get() = _cities.toList()
+    private val _weather = mutableStateMapOf<String, Weather>()
 
     init {
         db.setListener(this)
@@ -30,7 +32,6 @@ class MainViewModel (private val db: FBDatabase, private val service: WeatherSer
 
     fun remove(city: City) {
         db.remove(city.toFBCity())
-        _cities.removeIf { it.name == city.name }
     }
 
     fun add(name: String, location: LatLng? = null) {
@@ -39,7 +40,6 @@ class MainViewModel (private val db: FBDatabase, private val service: WeatherSer
 
     override fun onUserLoaded(user: FBUser) {
         _user.value = user.toUser()
-        _cities.clear()
     }
 
     override fun onUserSignOut() {
@@ -48,23 +48,22 @@ class MainViewModel (private val db: FBDatabase, private val service: WeatherSer
     }
 
     override fun onCityAdded(city: FBCity) {
-        val newCity = city.toCity()
-        if (_cities.none { it.name == newCity.name }) {
-            _cities.add(newCity)
+        if (city.name != null) {
+            _cities[city.name!!] = city.toCity()
         }
     }
 
     override fun onCityUpdated(city: FBCity) {
-        val updatedCity = city.toCity()
-        val index = _cities.indexOfFirst { it.name == updatedCity.name }
-        if (index != -1) {
-            _cities[index] = updatedCity
+        if (city.name != null) {
+            _cities.remove(city.name)
+            _cities[city.name!!] = city.toCity()
         }
     }
 
     override fun onCityRemoved(city: FBCity) {
-        _cities.removeIf { it.name == city.name }
-
+        if (city.name != null) {
+            _cities.remove(city.name)
+        }
     }
 
     fun addCity(name: String) {
@@ -77,6 +76,19 @@ class MainViewModel (private val db: FBDatabase, private val service: WeatherSer
         service.getName(location.latitude, location.longitude) { name ->
             val cityName = name ?: "Cidade@%.2f:%.2f".format(location.latitude, location.longitude)
             db.add(City(name = cityName, location = location).toFBCity())
+        }
+    }
+
+    fun weather (name: String) = _weather.getOrPut(name) {
+        loadWeather(name)
+        Weather.LOADING // retorno
+    }
+
+    private fun loadWeather(name: String) {
+        service.getWeather(name) { apiWeather ->
+            apiWeather?.let {
+                _weather[name] = apiWeather.toWeather()
+            }
         }
     }
 }
