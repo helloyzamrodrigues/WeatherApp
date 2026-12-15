@@ -38,6 +38,7 @@ import com.weatherapp.api.WeatherService
 import com.weatherapp.db.fb.FBDatabase
 import com.weatherapp.model.MainViewModel
 import com.weatherapp.model.Weather
+import com.weatherapp.monitor.ForecastMonitor
 import com.weatherapp.ui.theme.WeatherAppTheme
 
 @SuppressLint("UnrememberedMutableState")
@@ -112,7 +113,10 @@ fun MapPage(
 @Preview(showBackground = true)
 @Composable
 fun MapPagePreview() {
+    val context = LocalContext.current
     WeatherAppTheme {
-        MapPage(viewModel = MainViewModel(FBDatabase(), WeatherService(LocalContext.current)))
+        MapPage(viewModel = MainViewModel(FBDatabase(), WeatherService(context),
+            ForecastMonitor(context)
+        ))
     }
 }

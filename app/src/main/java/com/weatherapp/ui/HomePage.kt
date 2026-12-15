@@ -37,6 +37,7 @@ import com.weatherapp.api.WeatherService
 import com.weatherapp.db.fb.FBDatabase
 import com.weatherapp.model.Forecast
 import com.weatherapp.model.MainViewModel
+import com.weatherapp.monitor.ForecastMonitor
 import com.weatherapp.ui.theme.WeatherAppTheme
 import java.text.DecimalFormat
 
@@ -161,7 +162,10 @@ fun ForecastItem(
 @Preview(showBackground = true)
 @Composable
 fun HomePagePreview() {
+    val context = LocalContext.current
     WeatherAppTheme {
-        HomePage(viewModel = MainViewModel(FBDatabase(), WeatherService(LocalContext.current)))
+        HomePage(viewModel = MainViewModel(FBDatabase(), WeatherService(context),
+            ForecastMonitor(context)
+        ))
     }
 }
