@@ -35,9 +35,11 @@ import coil.compose.AsyncImage
 import com.weatherapp.R
 import com.weatherapp.api.WeatherService
 import com.weatherapp.db.fb.FBDatabase
+import com.weatherapp.db.local.LocalDatabase
 import com.weatherapp.model.Forecast
 import com.weatherapp.model.MainViewModel
 import com.weatherapp.monitor.ForecastMonitor
+import com.weatherapp.repo.Repository
 import com.weatherapp.ui.theme.WeatherAppTheme
 import java.text.DecimalFormat
 
@@ -164,7 +166,9 @@ fun ForecastItem(
 fun HomePagePreview() {
     val context = LocalContext.current
     WeatherAppTheme {
-        HomePage(viewModel = MainViewModel(FBDatabase(), WeatherService(context),
+        HomePage(viewModel = MainViewModel(
+            Repository(FBDatabase(), LocalDatabase(context, "preview_db")),
+            WeatherService(context),
             ForecastMonitor(context)
         ))
     }
