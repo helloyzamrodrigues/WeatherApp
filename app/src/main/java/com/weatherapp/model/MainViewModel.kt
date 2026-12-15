@@ -65,6 +65,10 @@ class MainViewModel (private val db: FBDatabase, private val service: WeatherSer
         db.add(City(name = name, location = location).toFBCity())
     }
 
+    fun update(city: City) {
+        db.update(city.toFBCity())
+    }
+
     override fun onUserLoaded(user: FBUser) {
         _user.value = user.toUser()
     }

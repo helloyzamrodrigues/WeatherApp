@@ -7,9 +7,11 @@ class FBCity {
     var name : String? = null
     var lat : Double? = null
     var lng : Double? = null
+    var monitored : Boolean = false
+
     fun toCity(): City {
         val latlng = if (lat != null && lng != null) LatLng(lat!!, lng!!) else null
-        return City(name ?: "", latlng)
+        return City(name ?: "", latlng, monitored)
     }
 }
 fun City.toFBCity() : FBCity {
@@ -17,5 +19,6 @@ fun City.toFBCity() : FBCity {
     fbCity.name = this.name
     fbCity.lat = this.location?.latitude
     fbCity.lng = this.location?.longitude
+    fbCity.monitored = this.monitored
     return fbCity
 } 

@@ -120,5 +120,14 @@ class FBDatabase {
                 Log.e("FBDatabase", "Erro ao remover cidade no Firestore: ${e.message}", e)
             }
     }
+
+    fun update(city: FBCity) {
+        if (auth.currentUser == null) throw RuntimeException("Not logged in!")
+        val uid = auth.currentUser!!.uid
+        val changes = mapOf("lat" to city.lat,"lng" to city.lng,
+            "monitored" to city.monitored )
+        db.collection("users").document(uid)
+            .collection("cities").document(city.name!!).update(changes)
+    }
 }
 
