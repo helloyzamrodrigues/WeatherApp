@@ -14,11 +14,10 @@ import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccountBox
-import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -76,9 +75,36 @@ fun HomePage(
                 Icons.Outlined.Notifications
             val forecasts = viewModel.forecast.collectAsStateWithLifecycle(emptyMap())
                 .value[viewModel.city!!]
+
             LaunchedEffect(viewModel.city!!) {
+                viewModel.loadWeather(viewModel.city!!)
                 viewModel.loadForecast(viewModel.city!!)
             }
+
+            // Cabeçalho: Nome da Cidade e Ícone do Sino de Notificação
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = city?.name ?: viewModel.city!!,
+                    fontSize = 28.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.weight(1f)
+                )
+                IconButton(onClick = {
+                    city?.let { viewModel.update(it.copy(monitored = !it.monitored)) }
+                }) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = "Monitorada?",
+                        modifier = Modifier.size(32.dp)
+                    )
+                }
+            }
+
             forecasts?.let { forecasts ->
                 LazyColumn {
                     items(items = forecasts, key = { it.date }) { forecast ->

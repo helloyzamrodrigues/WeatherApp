@@ -22,6 +22,8 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -29,6 +31,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 @Composable
 fun CityDialog(
@@ -36,6 +39,14 @@ fun CityDialog(
     onConfirm: (city: String) -> Unit,
     viewModel: CityDialogViewModel
 ) {
+    LaunchedEffect(Unit) {
+        viewModel.reset() // limpa consulta anterior
+    }
+
+    val query by viewModel.query.collectAsStateWithLifecycle("")
+    val loading by viewModel.loading.collectAsStateWithLifecycle(false)
+    val suggestions by viewModel.suggestions.collectAsStateWithLifecycle()
+
     Dialog(onDismissRequest = { onDismiss() }) {
         Surface(shape = RoundedCornerShape(16.dp)) {
             Column(modifier = Modifier.padding(20.dp)) {
@@ -47,9 +58,9 @@ fun CityDialog(
                     OutlinedTextField(
                         modifier = Modifier.weight(1f),
                         label = { Text(text = "Nome da cidade") },
-                        value = viewModel.query,
+                        value = query,
                         onValueChange = {
-                            viewModel.onQueryChanged(it)
+                            viewModel.changeQuery(it)
                         }
                     )
                     Spacer(modifier = Modifier.width(8.dp))
@@ -69,7 +80,7 @@ fun CityDialog(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
-                    if (viewModel.query.length < 3) {
+                    if (query.length < 3) {
                         Text(
                             text = "Digite pelo menos 3 caracteres",
                             color = Color.Gray,
@@ -77,7 +88,15 @@ fun CityDialog(
                             modifier = Modifier.padding(16.dp),
                             textAlign = TextAlign.Center
                         )
-                    } else if (viewModel.suggestions.isEmpty()) {
+                    } else if (loading) {
+                        Text(
+                            text = "Buscando cidades...",
+                            color = Color.Gray,
+                            fontSize = 14.sp,
+                            modifier = Modifier.padding(16.dp),
+                            textAlign = TextAlign.Center
+                        )
+                    } else if (suggestions.isEmpty()) {
                         Text(
                             text = "Nenhuma cidade encontrada",
                             color = Color.Gray,
@@ -87,7 +106,7 @@ fun CityDialog(
                         )
                     } else {
                         LazyColumn(modifier = Modifier.fillMaxWidth()) {
-                            items(viewModel.suggestions) { city ->
+                            items(suggestions) { city ->
                                 ListItem(
                                     headlineContent = { Text(city.name) },
                                     modifier = Modifier.clickable { onConfirm(city.name) }
@@ -100,8 +119,8 @@ fun CityDialog(
                 Spacer(modifier = Modifier.height(16.dp))
 
                 Button(
-                    onClick = { onConfirm(viewModel.query) },
-                    enabled = viewModel.query.isNotBlank(),
+                    onClick = { onConfirm(query) },
+                    enabled = query.isNotBlank(),
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(50.dp)

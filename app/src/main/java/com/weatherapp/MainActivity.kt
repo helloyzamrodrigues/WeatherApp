@@ -130,7 +130,7 @@ class MainActivity : ComponentActivity() {
                     floatingActionButton = {
                         if (showButton) {
                             FloatingActionButton(onClick = {
-                                cityDialogViewModel.onQueryChanged("")
+                                cityDialogViewModel.reset()
                                 showDialog = true
                             }) {
                                 Icon(Icons.Default.Add, contentDescription = "Adicionar")
