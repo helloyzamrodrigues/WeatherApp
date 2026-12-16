@@ -21,6 +21,7 @@ import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -31,6 +32,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.weatherapp.R
 import com.weatherapp.api.WeatherService
@@ -66,56 +68,21 @@ fun HomePage(
                 )
             }
         } else {
-            Row {
-                AsyncImage( // Substitui o Icon
-                    model = viewModel.weather(viewModel.city!!).imgUrl,
-                    modifier = modifier.size(140.dp),
-                    error = painterResource(id = R.drawable.loading),
-                    contentDescription = "Imagem")
-                Column {
-                    val city = viewModel.cities.find { it.name == viewModel.city }
-                    val icon = if (city?.monitored == true) Icons.Filled.Notifications else Icons.Outlined.Notifications
-
-                    Spacer(modifier = modifier.size(12.dp))
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            text = viewModel.city ?: "Selecione uma cidade...",
-                            fontSize = 28.sp
-                        )
-                        Spacer(modifier = Modifier.size(8.dp))
-                        Icon(
-                            imageVector = icon,
-                            contentDescription = "Monitorada?",
-                            modifier = Modifier
-                                .size(32.dp)
-                                .clickable {
-                                    if (city != null) {
-                                        viewModel.update(city = city.copy(monitored = !city.monitored))
-                                    }
-                                }
-                        )
-                    }
-                    viewModel.city?.let { name ->
-                        val weather = viewModel.weather(name)
-                        Spacer(modifier = modifier.size(12.dp))
-                        Text(
-                            text = weather.desc ?: "...",
-                            fontSize = 22.sp
-                        )
-                        Spacer(modifier = modifier.size(12.dp))
-                        Text(
-                            text = "Temp: " + weather.temp + "℃",
-                            fontSize = 22.sp
-                        )
-                    }
-                }
+            val cities = viewModel.cities.collectAsStateWithLifecycle(emptyMap()).value
+            val city = cities[viewModel.city!!]
+            val weather = viewModel.weather.collectAsStateWithLifecycle(emptyMap())
+                .value[viewModel.city!!]
+            val icon = if (city?.monitored == true) Icons.Filled.Notifications else
+                Icons.Outlined.Notifications
+            val forecasts = viewModel.forecast.collectAsStateWithLifecycle(emptyMap())
+                .value[viewModel.city!!]
+            LaunchedEffect(viewModel.city!!) {
+                viewModel.loadForecast(viewModel.city!!)
             }
-            viewModel.city?.let { cityName ->
-                viewModel.forecast(cityName)?.let { forecasts ->
-                    LazyColumn {
-                        items(items = forecasts, key = { it.date }) { forecast ->
-                            ForecastItem(forecast = forecast, onClick = { })
-                        }
+            forecasts?.let { forecasts ->
+                LazyColumn {
+                    items(items = forecasts, key = { it.date }) { forecast ->
+                        ForecastItem(forecast = forecast, onClick = { })
                     }
                 }
             }

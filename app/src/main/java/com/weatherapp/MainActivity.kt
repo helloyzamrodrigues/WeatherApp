@@ -50,6 +50,7 @@ import com.weatherapp.ui.nav.MainNavHost
 import com.weatherapp.ui.nav.Route
 import com.weatherapp.ui.theme.WeatherAppTheme
 import androidx.core.util.Consumer
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 @OptIn(ExperimentalMaterial3Api::class)
 class MainActivity : ComponentActivity() {
@@ -58,8 +59,8 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             val fbDB = remember { FBDatabase() }
-            val user = Firebase.auth.currentUser
-            val dbName = user?.uid ?: "weather_local.db"
+            val currentUser = Firebase.auth.currentUser
+            val dbName = currentUser?.uid ?: "weather_local.db"
             val localDB = remember(dbName) { LocalDatabase(this, dbName) }
             val repository = remember(fbDB, localDB) { Repository(fbDB, localDB) }
             val weatherService = remember { WeatherService(this) }
@@ -67,6 +68,7 @@ class MainActivity : ComponentActivity() {
             val viewModel: MainViewModel = viewModel(
                 factory = MainViewModelFactory(repository, weatherService, monitor)
             )
+            val user = viewModel.user.collectAsStateWithLifecycle(null).value
             DisposableEffect(Unit) {
                 val listener = Consumer<Intent> { intent ->
                     viewModel.city = intent.getStringExtra("city")
@@ -101,7 +103,7 @@ class MainActivity : ComponentActivity() {
                     topBar = {
                         TopAppBar(
                             title = {
-                                val userName = viewModel.user?.name
+                                val userName = user?.name
                                 Text(
                                     if (userName.isNullOrBlank()) "Bem-vindo/a!"
                                     else "Bem-vindo/a, $userName"

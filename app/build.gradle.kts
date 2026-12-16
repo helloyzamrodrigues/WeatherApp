@@ -64,7 +64,6 @@ dependencies {
     implementation(libs.androidx.camera.camera2.pipe)
     implementation(libs.androidx.credentials)
     implementation(libs.androidx.credentials.play.services.auth)
-    implementation(libs.androidx.ui.tooling.preview)
     implementation(libs.firebase.auth)
     implementation(libs.firebase.firestore)
     implementation(libs.googleid)
@@ -96,7 +95,6 @@ dependencies {
     //prática 9
     implementation("io.coil-kt:coil-compose:2.7.0") // coil
     implementation("androidx.work:work-runtime-ktx:2.10.0")
-    debugImplementation(libs.androidx.ui.tooling)
     //prática 11
     val room_version = "2.8.4"
     implementation("androidx.room:room-runtime:$room_version")

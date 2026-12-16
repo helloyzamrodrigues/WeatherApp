@@ -6,83 +6,34 @@ import com.google.firebase.auth.auth
 import com.google.firebase.firestore.DocumentChange
 import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.firestore
+import com.google.firebase.firestore.snapshots
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.map
 
 class FBDatabase {
 
-    interface Listener {
-        fun onUserLoaded(user: FBUser)
-        fun onUserSignOut()
-        fun onCityAdded(city: FBCity)
-        fun onCityUpdated(city: FBCity)
-        fun onCityRemoved(city: FBCity)
-    }
-
     private val auth = Firebase.auth
     private val db = Firebase.firestore
-    private var citiesListReg: ListenerRegistration? = null
-    private var listener: Listener? = null
 
-    fun setListener(listener: Listener) {
-        this.listener = listener
-        startListening()
-    }
-
-    init {
-        auth.addAuthStateListener { auth ->
-            if (auth.currentUser == null) {
-                citiesListReg?.remove()
-                citiesListReg = null
-                listener?.onUserSignOut()
-            } else {
-                startListening()
-            }
+    val user: Flow<FBUser>
+        get()  {
+            if (auth.currentUser == null) return emptyFlow()
+            return db.collection("users")
+                .document(auth.currentUser!!.uid)
+                .snapshots().map { it.toObject(FBUser::class.java)!! }
         }
-    }
 
-    private fun startListening() {
-        val currentUser = auth.currentUser ?: return
-        val currentListener = listener ?: return
-
-        citiesListReg?.remove()
-
-        val refCurrUser = db.collection("users").document(currentUser.uid)
-        refCurrUser.get()
-            .addOnSuccessListener { snapshot ->
-                val fbUser = snapshot.toObject(FBUser::class.java)
-                if (fbUser != null && (!fbUser.name.isNullOrBlank() || !fbUser.email.isNullOrBlank())) {
-                    currentListener.onUserLoaded(fbUser)
-                } else {
-                    val newUser = FBUser().apply {
-                        this.name = currentUser.displayName ?: currentUser.email?.substringBefore("@") ?: ""
-                        this.email = currentUser.email ?: ""
-                    }
-                    refCurrUser.set(newUser)
-                        .addOnFailureListener { e ->
-                            Log.e("FBDatabase", "Erro ao criar perfil do usuário no Firestore: ${e.message}", e)
-                        }
-                    currentListener.onUserLoaded(newUser)
+    val cities: Flow<List<FBCity>>
+        get() {
+            if (auth.currentUser == null) return emptyFlow()
+            return db.collection("users")
+                .document(auth.currentUser!!.uid)
+                .collection("cities")
+                .snapshots().map { snapshot ->
+                    snapshot.toObjects(FBCity::class.java)
                 }
-
-                citiesListReg = refCurrUser.collection("cities")
-                    .addSnapshotListener { snapshots, ex ->
-                        if (ex != null) {
-                            Log.e("FBDatabase", "Erro ao escutar coleção de cidades: ${ex.message}", ex)
-                            return@addSnapshotListener
-                        }
-                        snapshots?.documentChanges?.forEach { change ->
-                            val fbCity = change.document.toObject(FBCity::class.java)
-                            when (change.type) {
-                                DocumentChange.Type.ADDED -> listener?.onCityAdded(fbCity)
-                                DocumentChange.Type.MODIFIED -> listener?.onCityUpdated(fbCity)
-                                DocumentChange.Type.REMOVED -> listener?.onCityRemoved(fbCity)
-                            }
-                        }
-                    }
-            }
-            .addOnFailureListener { e ->
-                Log.e("FBDatabase", "Erro ao carregar dados do usuário no Firestore: ${e.message}", e)
-            }
-    }
+        }
 
     fun register(user: FBUser, onComplete: ((Boolean, String?) -> Unit)? = null) {
         val currentUser = auth.currentUser ?: run {
